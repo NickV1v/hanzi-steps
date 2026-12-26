@@ -727,7 +727,11 @@ try {
   if (isMini) mini=await connectTelegram(window.Telegram?.WebApp,telegramBack);
   keys=profileKeys(mini?.suffix);
   loadSoundPreference(keys.sound);
-  if(locked)protectedCourse=await (await import('./unlock.js')).unlock(keys.progress);
+  if(locked){
+    const version=document.documentElement.dataset.packVersion;
+    const {unlock}=await import('./unlock.js?v='+encodeURIComponent(version));
+    protectedCourse=await unlock(keys.progress);
+  }
   const [words,exercises]=protectedCourse?[protectedCourse.catalog,protectedCourse.pack]:await Promise.all(['./catalog.json','./sentences.json'].map(async url=>{
     const response=await fetch(url);
     if(!response.ok)throw new Error('catalog');
